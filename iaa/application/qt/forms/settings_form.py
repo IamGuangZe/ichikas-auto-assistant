@@ -711,6 +711,36 @@ def build_settings_form(
                 ref=ref(ctx.conf.device.scrcpy_virtual_display),
                 visible=lambda s: s.conf.device.control_impl == 'scrcpy',
             )
+            Text(
+                key='device.scrcpyMaxSize',
+                label='画面长边最大像素',
+                ref=ref(ctx.conf.device.scrcpy_max_size).map(
+                    to_ui=lambda v: '' if v is None else str(v),
+                    from_ui=lambda v: int(v) if str(v).strip().isdigit() else None,
+                ),
+                visible=lambda s: s.conf.device.control_impl == 'scrcpy',
+                placeholder='留空不限制',
+                help_text='限制 scrcpy 画面长边像素（如 640），越小延迟越低。用于缓解 3D 演出时 GPU 竞争导致的画面延迟。'
+            )
+            Text(
+                key='device.scrcpyVideoBitRate',
+                label='视频码率（bps）',
+                ref=ref(ctx.conf.device.scrcpy_video_bit_rate).map(
+                    to_ui=lambda v: '' if v is None else str(v),
+                    from_ui=lambda v: int(v) if str(v).strip().isdigit() else None,
+                ),
+                visible=lambda s: s.conf.device.control_impl == 'scrcpy',
+                placeholder='留空使用 scrcpy 默认值',
+                help_text='如 4000000 表示 4 Mbps。配合缩小分辨率使用，避免画质损失过大。'
+            )
+            Text(
+                key='device.scrcpyExtraArgs',
+                label='Scrcpy 额外参数',
+                ref=ref(ctx.conf.device.scrcpy_extra_args),
+                visible=lambda s: s.conf.device.control_impl == 'scrcpy',
+                placeholder='例如 max_fps=30 display_buffer=0',
+                help_text='追加传给 scrcpy server 的参数，空格分隔。用于调试或调优。'
+            )
             ResolutionSelect(
                 key='device.resolutionMethod',
                 label='分辨率设置',

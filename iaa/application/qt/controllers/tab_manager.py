@@ -101,9 +101,9 @@ class TabManager(QObject):
 
         device_session: VirtualDeviceSession | None = None
         device_conf = bundle.iaa.config.conf.device
-        if device_conf.control_impl == 'scrcpy' and device_conf.scrcpy_virtual_display:
+        if device_conf.control_impl == 'scrcpy':
             if self._image_provider is None:
-                raise RuntimeError('Scrcpy image provider is required for virtual display sessions.')
+                raise RuntimeError('Scrcpy image provider is required for device preview.')
             device_session = VirtualDeviceSession(
                 config_name,
                 bundle.iaa.config,

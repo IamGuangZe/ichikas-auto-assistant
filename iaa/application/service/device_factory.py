@@ -131,6 +131,9 @@ class DeviceFactory:
         impl: str,
         use_virtual_display: bool,
         game_server: Literal['jp', 'tw', 'cn'],
+        scrcpy_max_size: int | None = None,
+        scrcpy_video_bit_rate: int | None = None,
+        scrcpy_extra_args: str = '',
     ) -> Device:
         """在已就绪的 host 上创建指定 impl 的 device driver。
 
@@ -168,7 +171,10 @@ class DeviceFactory:
             return host.create_device(
                 'scrcpy',
                 self._build_scrcpy_config(
-                    AdbHostConfig(), use_virtual_display, game_server
+                    AdbHostConfig(), use_virtual_display, game_server,
+                    max_size=scrcpy_max_size,
+                    video_bit_rate=scrcpy_video_bit_rate,
+                    extra_args=scrcpy_extra_args,
                 ),
             )
         if impl == 'uiautomator':
@@ -199,6 +205,9 @@ class DeviceFactory:
             impl='scrcpy',
             use_virtual_display=device_conf.scrcpy_virtual_display,
             game_server=game_server,
+            scrcpy_max_size=device_conf.scrcpy_max_size,
+            scrcpy_video_bit_rate=device_conf.scrcpy_video_bit_rate,
+            scrcpy_extra_args=device_conf.scrcpy_extra_args,
         )
 
     def create_device_for_current_config(
@@ -226,6 +235,9 @@ class DeviceFactory:
             impl=impl,
             use_virtual_display=conf.device.scrcpy_virtual_display,
             game_server=conf.game.server,
+            scrcpy_max_size=conf.device.scrcpy_max_size,
+            scrcpy_video_bit_rate=conf.device.scrcpy_video_bit_rate,
+            scrcpy_extra_args=conf.device.scrcpy_extra_args,
         )
         return resolved, device
 
@@ -581,6 +593,10 @@ class DeviceFactory:
         adb_config: 'AdbHostConfig',
         use_virtual_display: bool,
         game_server: Literal['jp', 'tw', 'cn'],
+        *,
+        max_size: int | None = None,
+        video_bit_rate: int | None = None,
+        extra_args: str = '',
     ):
         from kotonebot.client.implements.scrcpy import ScrcpyConfig, VirtualDisplayConfig
 
@@ -599,9 +615,13 @@ class DeviceFactory:
                 system_decorations=False,
             )
 
+        extra_args_list = extra_args.split() if extra_args.strip() else []
         return ScrcpyConfig(
             timeout=adb_config.timeout,
             server_jar_path=jar_path,
             server_version=_SCRCPY_BUNDLED_VERSION,
             virtual_display=virtual_display_config,
+            max_size=max_size,
+            video_bit_rate=video_bit_rate,
+            extra_args=extra_args_list,
         )

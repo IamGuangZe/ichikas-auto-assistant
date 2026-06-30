@@ -74,6 +74,12 @@ class DeviceConfig(BaseModel):
     connection: DeviceConnection = Field(default_factory=lambda: AutoConnection(type='auto'))
     control_impl: Literal['nemu_ipc', 'adb', 'uiautomator', 'scrcpy', 'qemu_grpc'] = 'nemu_ipc'
     scrcpy_virtual_display: bool = False
+    scrcpy_max_size: int | None = None
+    """scrcpy 视频长边最大像素（如 960），None 表示不限制。越小延迟越低。"""
+    scrcpy_video_bit_rate: int | None = None
+    """scrcpy 视频码率（bps），如 4000000 表示 4 Mbps。None 表示 scrcpy 默认值。"""
+    scrcpy_extra_args: str = ''
+    """追加传给 scrcpy server 的参数，空格分隔。如 ``max_fps=30 display_buffer=0``。"""
     resolution_method: Literal['auto', 'keep', 'wm_size'] = 'auto'
     stop_on_finish: bool = False
 
